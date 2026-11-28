@@ -2,10 +2,10 @@
     import {
         type PropType, ref
     } from 'vue';
-    import RadioQuestion from '@/components/questionnaire/RadioQuestion.vue';
     import type {
         Question
     } from '@/ts/form';
+    import RadioQuestion from '@/components/questionnaire/RadioQuestion.vue';
 
     const props = defineProps( {
         'questions': {

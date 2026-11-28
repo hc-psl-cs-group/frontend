@@ -7,8 +7,8 @@
     import type {
         QuestionSet
     } from '@/ts/form';
-    import RadioQuestion from '@/components/questionnaire/RadioQuestion.vue';
     import QuestionnaireFollowUp from '@/views/QuestionnaireFollowUp.vue';
+    import RadioQuestion from '@/components/questionnaire/RadioQuestion.vue';
     import {
         request
     } from '@janishutz/oidc-login-sdk-browser';
@@ -101,6 +101,11 @@
     const followUpQuestions = ref<QuestionSet | null>( null );
 
     const finishQuestionnaire = async () => {
+        window.scrollTo( {
+            'behavior': 'smooth',
+            'top': 0
+        } );
+
         try {
             const response = await fetch( '/surveys/study_feedback.json' );
 
