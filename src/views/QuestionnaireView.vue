@@ -1,6 +1,7 @@
 <script setup lang="ts">
     import {
         type Ref,
+        computed,
         ref
     } from 'vue';
     import MultipleChoiceQuestion from '@/components/questionnaire/MultipleChoiceQuestion.vue';
@@ -29,6 +30,28 @@
         }
 
         return result;
+    };
+
+    const QUESTION_COUNT_PER_PAGE = 5;
+    const questionIdxLow = ref( 0 );
+    const questionIdxHigh = ref( QUESTION_COUNT_PER_PAGE );
+
+    const nextPage = () => {
+        questionIdxLow.value = questionIdxHigh.value;
+        questionIdxHigh.value += QUESTION_COUNT_PER_PAGE;
+        window.scrollTo( {
+            'behavior': 'smooth',
+            'top': 0
+        } );
+    };
+
+    const prevPage = () => {
+        questionIdxHigh.value = questionIdxLow.value;
+        questionIdxLow.value -= QUESTION_COUNT_PER_PAGE;
+        window.scrollTo( {
+            'behavior': 'smooth',
+            'top': 0
+        } );
     };
 
     const load = async () => {
@@ -128,6 +151,10 @@
         alert( 'Questionnaire completed!' );
     };
 
+    const questionList = computed( () => {
+        return questionSet.value.questions.slice( questionIdxLow.value, questionIdxHigh.value );
+    } );
+
     load();
 </script>
 
@@ -143,8 +170,21 @@
             {{ questionSet.description }}
         </p>
 
+        <div class="progress">
+            <progress :value="questionIdxLow / questionSet.questions.length" min="0" max="1"></progress>
+            {{ Math.round( questionIdxLow / questionSet.questions.length * 100 ) }}%
+        </div>
+        <span>
+            <button v-if="questionIdxLow > 0" @click="prevPage">
+                Previous page
+            </button>
+            <button v-if="questionIdxHigh < questionSet.questions.length" @click="nextPage">
+                Next page
+            </button>
+        </span>
+
         <div
-            v-for="(question, index) in questionSet.questions"
+            v-for="(question, index) in questionList"
             :key="index"
         >
             <h2>{{ question.question }}</h2>
@@ -179,9 +219,17 @@
                 type="text"
             >
         </div>
-        <button @click="finishQuestionnaire">
+        <button v-if="questionIdxHigh >= questionSet.questions.length" @click="finishQuestionnaire">
             Submit
         </button>
+        <span v-else>
+            <button v-if="questionIdxLow > 0" @click="prevPage">
+                Previous page
+            </button>
+            <button @click="nextPage">
+                Next page
+            </button>
+        </span>
     </div>
 
     <QuestionnaireFollowUp
