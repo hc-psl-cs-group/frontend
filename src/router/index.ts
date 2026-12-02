@@ -23,7 +23,7 @@ const router = createRouter( {
             'name': 'app',
             'component': () => import( '@/views/QuestionnaireSelectPage.vue' ),
             'meta': {
-                'title': 'App',
+                'title': 'Question sets',
                 'auth': true
             }
         },
@@ -32,7 +32,7 @@ const router = createRouter( {
             'name': 'questions',
             'component': () => import( '@/views/QuestionnaireView.vue' ),
             'meta': {
-                'title': 'App',
+                'title': 'Questionnaire',
                 'auth': true
             }
         }
@@ -58,7 +58,7 @@ router.afterEach( to => {
         'top': 0,
         'behavior': 'smooth'
     } );
-    document.title = to.meta.title ? to.meta.title + ' - MusicPlayer' : 'MusicPlayer';
+    document.title = to.meta.title ? to.meta.title + ' - SPARQ' : 'SPARQ Questionnaire';
     // NProgress.done();
 } );
 
