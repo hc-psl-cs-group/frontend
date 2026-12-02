@@ -43,6 +43,12 @@ export interface Manifest {
         'name': string;
         'description'?: string;
         'url': string;
+        'groups'?: string[];
     }[];
     'description'?: string;
+    'groups': {
+        'name': string;
+        'description'?: string;
+        'id': string;
+    }[]
 }

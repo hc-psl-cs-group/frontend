@@ -6,17 +6,37 @@
         {
             "name": "Generic situations",
             "description": "Shown to all participants (generic wording).",
-            "url": "/surveys/generic_situations.json"
+            "url": "/surveys/generic_situations.json",
+            "groups": [
+                "salesperson",
+                "ml-engineer"
+            ]
         },
         {
             "name": "ML engineer situations",
             "description": "Role-tailored set for the ML engineer condition.",
-            "url": "/surveys/ml_engineer_situations.json"
+            "url": "/surveys/ml_engineer_situations.json",
+            "groups": [
+                "ml-engineer"
+            ]
         },
         {
             "name": "Salesperson situations",
             "description": "Role-tailored set for the salesperson condition.",
-            "url": "/surveys/sales_situations.json"
+            "url": "/surveys/sales_situations.json",
+            "groups": [
+                "salesperson"
+            ]
+        }
+    ],
+    "groups": [
+        {
+            "name": "ML Engineer",
+            "id": "ml-engineer"
+        },
+        {
+            "name": "Salesperson",
+            "id": "salesperson"
         }
     ]
 }
