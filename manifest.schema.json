@@ -18,6 +18,13 @@
                     "url": {
                         "type": "string",
                         "description": "URL relative to web root of the json file containing the questions"
+                    },
+                    "group": {
+                        "type": "array",
+                        "description": "The Groups this questionnaire belongs to",
+                        "items": {
+                            "type": "string"
+                        }
                     }
                 },
                 "description": "Question set config",
@@ -34,6 +41,27 @@
         "description": {
             "type": "string",
             "description": "Any description to display to the user"
+        },
+        "groups": {
+            "type": "array",
+            "description": "Details for the user groups",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "description": "The name of the group displayed to the user"
+                    },
+                    "description": {
+                        "type": "string",
+                        "description": "Optional description of the group, such as what user knowledge requirements are"
+                    },
+                    "id": {
+                        "type": "string",
+                        "description": "The id used to link to this group in the questionSets"
+                    }
+                }
+            }
         }
     },
     "required": [
