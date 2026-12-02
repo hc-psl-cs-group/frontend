@@ -1,6 +1,7 @@
 <script setup lang="ts">
     import {
         type Ref,
+        computed,
         ref
     } from 'vue';
     import MultipleChoiceQuestion from '@/components/questionnaire/MultipleChoiceQuestion.vue';
@@ -29,6 +30,44 @@
         }
 
         return result;
+    };
+
+    const QUESTION_COUNT_PER_PAGE = 5;
+    const questionIdxLow = ref( 0 );
+    const questionIdxHigh = ref( QUESTION_COUNT_PER_PAGE );
+    const highlightUnansweredQuestions = ref( false );
+    const showFollowUp = ref( false );
+    const followUpQuestions = ref<QuestionSet | null>( null );
+    const questionSet: Ref<QuestionSet> = ref( {
+        'name': 'Question Set',
+        'questions': [],
+        'description': '',
+        'followUpQuestions': []
+    } );
+    const answers: Ref<{
+        [id: string]: string
+    }> = ref( {} );
+
+    const nextPage = () => {
+        if ( questionIdxHigh.value >= questionSet.value.questions.length ) return;
+
+        questionIdxLow.value = questionIdxHigh.value;
+        questionIdxHigh.value += QUESTION_COUNT_PER_PAGE;
+        window.scrollTo( {
+            'behavior': 'smooth',
+            'top': 0
+        } );
+    };
+
+    const prevPage = () => {
+        if ( questionIdxLow.value === 0 ) return;
+
+        questionIdxHigh.value = questionIdxLow.value;
+        questionIdxLow.value -= QUESTION_COUNT_PER_PAGE;
+        window.scrollTo( {
+            'behavior': 'smooth',
+            'top': 0
+        } );
     };
 
     const load = async () => {
@@ -77,16 +116,6 @@
         }
     };
 
-    const questionSet: Ref<QuestionSet> = ref( {
-        'name': 'Question Set',
-        'questions': [],
-        'description': '',
-        'followUpQuestions': []
-    } );
-    const answers: Ref<{
-        [id: string]: string
-    }> = ref( {} );
-
     const storeAnswers = () => {
         request.put( '/responses/record', JSON.stringify(
             {
@@ -96,11 +125,14 @@
         ) );
     };
 
-
-    const showFollowUp = ref( false );
-    const followUpQuestions = ref<QuestionSet | null>( null );
-
     const finishQuestionnaire = async () => {
+        if ( questionSet.value.questions.length > Object.values( answers.value ).length ) {
+            alert( 'There are unanswered questions in this question set. Please answer all questions or select "Prefer not to answer"' );
+            highlightUnansweredQuestions.value = true;
+
+            return;
+        }
+
         window.scrollTo( {
             'behavior': 'smooth',
             'top': 0
@@ -128,6 +160,10 @@
         alert( 'Questionnaire completed!' );
     };
 
+    const questionList = computed( () => {
+        return questionSet.value.questions.slice( questionIdxLow.value, questionIdxHigh.value );
+    } );
+
     load();
 </script>
 
@@ -143,9 +179,32 @@
             {{ questionSet.description }}
         </p>
 
+        <div class="progress">
+            <p>
+                Questionnaire Progress
+            </p>
+            <progress :value="Object.values( answers ).length / questionSet.questions.length" min="0" max="1"></progress>
+            <p>
+                {{ Math.round( Object.values( answers ).length / questionSet.questions.length * 100 ) }}%
+            </p>
+        </div>
+        <span>
+            <button :class="[questionIdxLow > 0 ? undefined : 'inactive']" @click="prevPage">
+                Previous page
+            </button>
+            <p>
+                Page {{ Math.ceil( questionIdxLow / QUESTION_COUNT_PER_PAGE ) + 1 }}
+                / {{ Math.ceil( questionSet.questions.length / QUESTION_COUNT_PER_PAGE ) }}
+            </p>
+            <button :class="[questionIdxHigh < questionSet.questions.length ? undefined : 'inactive']" @click="nextPage">
+                Next page
+            </button>
+        </span>
+
         <div
-            v-for="(question, index) in questionSet.questions"
+            v-for="(question, index) in questionList"
             :key="index"
+            :class="[highlightUnansweredQuestions && (answers[question.id]?.length ?? 0) === 0 ? 'unanswered' : undefined]"
         >
             <h2>{{ question.question }}</h2>
 
@@ -179,9 +238,17 @@
                 type="text"
             >
         </div>
-        <button @click="finishQuestionnaire">
+        <button v-if="questionIdxHigh >= questionSet.questions.length" @click="finishQuestionnaire">
             Submit
         </button>
+        <span v-else>
+            <button v-if="questionIdxLow > 0" @click="prevPage">
+                Previous page
+            </button>
+            <button @click="nextPage">
+                Next page
+            </button>
+        </span>
     </div>
 
     <QuestionnaireFollowUp

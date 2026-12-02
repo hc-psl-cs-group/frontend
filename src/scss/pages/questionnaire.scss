@@ -5,6 +5,18 @@
   align-items: center;
   padding-bottom: 50px;
 
+  >span {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+
+    >p {
+      margin-left: 10px;
+      margin-right: 10px;
+    }
+  }
+
   >div {
     width: 70%;
     background-color: var(--theme-app);
@@ -16,8 +28,26 @@
     align-items: center;
     flex-direction: column;
 
+    &.unanswered {
+      border: 1px solid #F00;
+    }
+
+    &.progress {
+      flex-direction: row;
+
+      >p {
+        margin: 0px 10px;
+      }
+
+      >progress {
+        margin-right: 20px;
+        width: 30%;
+      }
+    }
+
     >h2 {
       margin: 5px;
+      text-align: left;
     }
 
     >p {
