@@ -12,11 +12,24 @@
     } from 'vue-router';
     import SwitchOption from './components/elements/SwitchOption.vue';
     import {
+        auth
+    } from '@janishutz/oidc-login-sdk-browser';
+    import {
         ref
     } from 'vue';
+    import {
+        useAuthStore
+    } from './stores/authstore';
 
     const changeTheme = () => {
         showThemePanel.value = !showThemePanel.value;
+    };
+
+    const store = useAuthStore();
+
+    const logout = () => {
+        if ( confirm( 'Do you really want to log out?' ) )
+            auth.logout();
     };
 
     const showThemePanel = ref( false );
@@ -32,6 +45,14 @@
             width="400px"
             :max="3"
         />
+        <i
+            v-if="store.isAuth"
+            id="logout-button"
+            class="fa-solid fa-logout"
+            title="Log out"
+            @click="logout();"
+        >
+        </i>
         <i
             id="theme-selector"
             class="fa-solid fa-moon"
@@ -74,6 +95,14 @@
     height: 100%;
     margin: 0;
     padding: 0;
+}
+
+#logout-button {
+    top: 10px;
+    right: 10px;
+    z-index: 100;
+    font-size: 1.5rem;
+    cursor: pointer;
 }
 
 #theme-selector {

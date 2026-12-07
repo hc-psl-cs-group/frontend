@@ -10,9 +10,10 @@
     } from '@/ts/form';
     import QuestionnaireFollowUp from '@/views/QuestionnaireFollowUp.vue';
     import RadioQuestion from '@/components/questionnaire/RadioQuestion.vue';
+    import logger from '@/ts/logger';
     import {
-        request
-    } from '@janishutz/oidc-login-sdk-browser';
+        storeAnswers
+    } from '@/ts/saveQuestionnaire';
 
     const shuffle = <T>( items: T[] ): T[] => {
         const result = [ ...items ];
@@ -53,6 +54,7 @@
 
         questionIdxLow.value = questionIdxHigh.value;
         questionIdxHigh.value += QUESTION_COUNT_PER_PAGE;
+        logger.logPage( questionSet.value.name, Math.ceil( questionIdxLow.value / QUESTION_COUNT_PER_PAGE ) + 1 );
         window.scrollTo( {
             'behavior': 'smooth',
             'top': 0
@@ -64,6 +66,7 @@
 
         questionIdxHigh.value = questionIdxLow.value;
         questionIdxLow.value -= QUESTION_COUNT_PER_PAGE;
+        logger.logPage( questionSet.value.name, Math.ceil( questionIdxLow.value / QUESTION_COUNT_PER_PAGE ) + 1 );
         window.scrollTo( {
             'behavior': 'smooth',
             'top': 0
@@ -87,6 +90,7 @@
                 )
             ).json() as QuestionSet;
 
+            logger.logStartQuestionnaire( questionSet.value.name );
             // Randomize question order
             questionSet.value.questions = shuffle(
                 questionSet.value.questions
@@ -116,15 +120,6 @@
         }
     };
 
-    const storeAnswers = () => {
-        request.put( '/responses/record', JSON.stringify(
-            {
-                'answers': answers.value,
-                'questionSetId': questionSet.value.name
-            }
-        ) );
-    };
-
     const finishQuestionnaire = async () => {
         if ( questionSet.value.questions.length > Object.values( answers.value ).length ) {
             alert( 'There are unanswered questions in this question set. Please answer all questions or select "Prefer not to answer"' );
@@ -146,23 +141,28 @@
             }
 
             followUpQuestions.value = await response.json() as QuestionSet;
-            storeAnswers();
+            storeAnswers( answers.value, questionSet.value.name );
+            logger.logEndQuestionnaire( questionSet.value.name );
             showFollowUp.value = true;
         } catch ( error ) {
             console.error( error );
-            alert( 'Failed to load follow-up questionnaire' );
+            alert( 'Failed to load follow-up questionnaire or save your answers' );
         }
     };
 
     const finishFollowUp = ( feedbackAnswers: Record<string, string> ) => {
-        console.log( 'Main questionnaire answers:', answers.value );
-        console.log( 'Follow-up answers:', feedbackAnswers );
         alert( 'Questionnaire completed!' );
+        logger.logEndFollowUpQuestionnaire( questionSet.value.name );
+        storeAnswers( feedbackAnswers, questionSet.value.name );
     };
 
     const questionList = computed( () => {
         return questionSet.value.questions.slice( questionIdxLow.value, questionIdxHigh.value );
     } );
+
+    const logAnsweredQuestion = ( questionId: string ) => {
+        logger.logAnswerQuestion( questionSet.value.name, questionId );
+    };
 
     load();
 </script>
@@ -183,7 +183,11 @@
             <p>
                 Questionnaire Progress
             </p>
-            <progress :value="Object.values( answers ).length / questionSet.questions.length" min="0" max="1"></progress>
+            <progress
+                :value="questionSet.questions.length > 0 ? Object.values( answers ).length / questionSet.questions.length : 0"
+                min="0"
+                max="1"
+            ></progress>
             <p>
                 {{ Math.round( Object.values( answers ).length / questionSet.questions.length * 100 ) }}%
             </p>
@@ -216,12 +220,14 @@
                 v-if="question.type === 'multiple'"
                 v-model="answers[question.id]"
                 :question="question"
+                @change="logAnsweredQuestion( question.id )"
             />
 
             <RadioQuestion
                 v-if="question.type === 'radio'"
                 v-model="answers[question.id]"
                 :question="question"
+                @change="logAnsweredQuestion( question.id )"
             />
 
             <textarea
@@ -229,6 +235,7 @@
                 v-model="answers[question.id]"
                 placeholder="Your response..."
                 rows="7"
+                @focusout="logAnsweredQuestion( question.id )"
             ></textarea>
 
             <input
@@ -236,6 +243,7 @@
                 v-model="answers[question.id]"
                 placeholder="Your response..."
                 type="text"
+                @focusout="logAnsweredQuestion( question.id )"
             >
         </div>
         <button v-if="questionIdxHigh >= questionSet.questions.length" @click="finishQuestionnaire">

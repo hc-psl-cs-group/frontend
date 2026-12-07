@@ -10,7 +10,9 @@ import {
 import {
     createPinia
 } from 'pinia';
+import flaglogr from '@flaglogr/js';
 import router from './router';
+
 
 // Detect backend URL
 let backendURL: string;
@@ -35,3 +37,11 @@ app.use( router );
 app.use( Notifications );
 
 app.mount( '#app' );
+
+// TODO: update interval to be slower
+flaglogr.init( {
+    'apiKey': '',
+    'backendUrl': new URL( backendURL ),
+    'loggingEndpoint': '/user/log',
+    'sendCookies': true
+}, 5 );

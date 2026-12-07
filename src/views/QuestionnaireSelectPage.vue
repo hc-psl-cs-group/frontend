@@ -5,6 +5,7 @@
         computed,
         ref
     } from 'vue';
+    import InitialQuestionnaire from '@/components/elements/InitialQuestionnaire.vue';
     import type {
         Manifest
     } from '@/ts/form';
@@ -20,6 +21,7 @@
     } );
 
     const selectedGroupId = ref( '' );
+    const showInitialQuestionnaire = ref( false );
 
     const selectSurvey = ( url: string ) => {
         router.push( '/questions?q=' + url );
@@ -29,17 +31,21 @@
         if ( confirm( 'Are you sure that you want to pick this group? You cannot change it later on' ) ) {
             selectedGroupId.value = id;
 
-            request.post( '/user/group', JSON.stringify( {
-                'groupId': id
-            } ) );
+            showInitialQuestionnaire.value = true;
         }
+    };
+
+    const completeGroupSelection = () => {
+        showInitialQuestionnaire.value = false;
+        request.post( '/user/group', JSON.stringify( {
+            'groupId': selectedGroupId.value
+        } ) );
     };
 
     const load = async () => {
         manifest.value = await ( await fetch( '/manifest.json' ) ).json() as Manifest;
 
         selectedGroupId.value = ( await ( await request.get( '/user/group' ) ).json() ).groupId;
-        // TODO: Get user's group
     };
 
     const filteredManifest: ComputedRef<Manifest> = computed( () => {
@@ -57,6 +63,7 @@
 
 <template>
     <div>
+        <InitialQuestionnaire v-model="showInitialQuestionnaire" @complete="completeGroupSelection" />
         <h1>{{ filteredManifest.name }}</h1>
         <div v-if="selectedGroupId === ''">
             <p>Select the group you prefer to be part of</p>
