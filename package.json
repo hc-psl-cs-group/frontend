@@ -13,6 +13,7 @@
         "type-check": "vue-tsc --build"
     },
     "dependencies": {
+        "@flaglogr/js": "^0.3.0",
         "@fortawesome/fontawesome-free": "^7.3.1",
         "@janishutz/oidc-login-sdk-browser": "^1.5.2",
         "@kyvg/vue3-notification": "^3.4.2",

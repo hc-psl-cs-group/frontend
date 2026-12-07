@@ -39,7 +39,6 @@
         manifest.value = await ( await fetch( '/manifest.json' ) ).json() as Manifest;
 
         selectedGroupId.value = ( await ( await request.get( '/user/group' ) ).json() ).groupId;
-        // TODO: Get user's group
     };
 
     const filteredManifest: ComputedRef<Manifest> = computed( () => {
