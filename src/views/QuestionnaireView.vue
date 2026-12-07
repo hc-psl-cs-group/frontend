@@ -268,10 +268,6 @@
         return questionSet.value.questions.slice( questionIdxLow.value, questionIdxHigh.value );
     } );
 
-    const logAnsweredQuestion = ( questionId: string ) => {
-        logger.logAnswerQuestion( questionSet.value.name, questionId );
-    };
-
     load();
 </script>
 
