@@ -59,8 +59,7 @@
                 Welcome to the SPARQ study
             </h1>
             <p class="welcome-tagline">
-                Thank you for taking part. We're studying cybersecurity culture at work and how it relates
-                to everyday decisions and business needs.
+                Thank you for taking part. We're studying how people experience and answer questions about cybersecurity at work.
             </p>
             <div class="welcome-instruction">
                 <p>
