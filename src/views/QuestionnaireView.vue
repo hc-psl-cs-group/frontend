@@ -411,7 +411,6 @@
         <section v-else-if="session?.phase === 'complete'" class="page-heading">
             <h1>Both question sets completed</h1>
             <p>Thank you for taking part in the SPARQ study.</p>
-            <p>Please let the researcher know that you've finished this part of the study.</p>
         </section>
     </div>
 </template>
