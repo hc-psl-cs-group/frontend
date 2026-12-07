@@ -1,7 +1,7 @@
 {
     "$schema": "../../questions.schema.json",
     "name": "Generic situations",
-    "description": "These situations come up in many workplaces. Pick what you would most likely do in practice, not what the rules say. Every option is something people really do.",
+    "description": "Choose the answer closest to your experience or what you would realistically do in the situation described. Consider both protecting information and getting work done, including any deadlines, responsibilities or practical constraints mentioned.",
     "questions": [
         {
             "type": "radio",
