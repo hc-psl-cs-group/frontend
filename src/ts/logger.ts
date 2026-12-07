@@ -7,14 +7,14 @@ const logPage = ( questionnaireId: string, pageIdx: number ) => {
     } );
 };
 
-const logStartQuestionnaire = ( questionnaireId: string ) => {
+const logStartQuestionnaire = ( questionnaireId: string, setNumber: number ) => {
     flaglogr.log( 'start-questionnaire', {
+        'setNumber': setNumber,
         'questionnaire': questionnaireId
     } );
 };
 
 const logAnswerQuestion = ( questionnaireId: string, questionId: string ) => {
-    console.log( 'question answered:', questionId );
     flaglogr.log( 'question-answered', {
         'questionnaire': questionnaireId,
         'question': questionId

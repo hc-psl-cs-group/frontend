@@ -34,6 +34,22 @@
                     "type": "string",
                     "description": "The ID of the question. Must be unique"
                 },
+                "category": {
+                    "type": "string",
+                    "description": "Scenario category from the shared hierarchy; not a participant-facing prompt"
+                },
+                "sourceCategory": {
+                    "type": "string",
+                    "description": "Original source-statement category, retained separately from the scenario category"
+                },
+                "group": {
+                    "type": "string",
+                    "description": "Parent navigation group ID from category_hierarchy.json"
+                },
+                "indicator": {
+                    "type": ["string", "null"],
+                    "description": "Separate Security culture indicator ID, or null for other categories"
+                },
                 "linkedQuestionIds": {
                     "type": "array",
                     "description": "Questions to link this to. Optional",

@@ -3,7 +3,6 @@
         type Ref,
         ref
     } from 'vue';
-    import PopupElement from './PopupElement.vue';
     import type {
         Question
     } from '@/ts/form';
@@ -12,16 +11,13 @@
         storeAnswers
     } from '@/ts/saveQuestionnaire';
 
-    const showPopup = defineModel<boolean>( {
-        'required': true
-    } );
     const emit = defineEmits<{
-        ( e: 'complete' ): void
-        ( e: 'cancel' ): void
+        'complete': []
+        'cancel': []
     }>();
     const questions: Question[] = [
         {
-            'question': '',
+            'question': 'Do you currently work, or have you worked in the past, in your selected role?',
             'id': 'start-role',
             'type': 'radio',
             'options': [
@@ -31,7 +27,7 @@
             ]
         },
         {
-            'question': '',
+            'question': 'How long in total have you worked in this role?',
             'id': 'start-role-experience',
             'type': 'radio',
             'options': [
@@ -42,7 +38,7 @@
             ]
         },
         {
-            'question': '',
+            'question': 'How would you rate your own knowledge of IT / Cyber Security?',
             'id': 'start-cs-knowledge',
             'type': 'radio',
             'options': [
@@ -57,8 +53,12 @@
         }
     ];
     const answers: Ref<Record<string, string>> = ref( {} );
+    const isSubmitting = ref( false );
+    const errorMessage = ref( '' );
 
     const saveAnswers = async () => {
+        if ( isSubmitting.value ) return;
+
         if ( Object.keys( answers.value ).length < 2 ) {
             return alert( 'Some questions are not filled out' );
         } else if ( ( answers.value['start-role'] === 'Yes, currently' || answers.value['start-role'] === 'Yes, in the past' )
@@ -68,61 +68,64 @@
             return alert( 'Please answer all questions' );
         }
 
-        await storeAnswers( answers.value, 'start-questions' );
-        emit( 'complete' );
+        isSubmitting.value = true;
+        errorMessage.value = '';
+
+        try {
+            const payload = {
+                ...answers.value
+            };
+
+            if ( payload['start-role'] === 'No' ) delete payload['start-role-experience'];
+
+            await storeAnswers( payload, 'start-questions' );
+            emit( 'complete' );
+        } catch {
+            errorMessage.value = 'We could not save your answers. Please try again.';
+        } finally {
+            isSubmitting.value = false;
+        }
     };
 
     const cancel = () => {
+        if ( isSubmitting.value ) return;
+
         emit( 'cancel' );
-        showPopup.value = false;
     };
 </script>
 
 <template>
-    <div>
-        <PopupElement v-model="showPopup">
-            <h1>Questions about you</h1>
-            <div class="questionnaire-wrapper">
-                <div>
-                    <h3>Do you currently work, or have you worked in the past, in your selected role?</h3>
-                    <RadioQuestion v-model="answers['start-role']" :question="questions[0]!" />
-                </div>
-                <div v-if="answers['start-role'] === 'Yes, currently' || answers['start-role'] === 'Yes, in the past'">
-                    <h3>How long in total have you worked in this role?</h3>
-                    <RadioQuestion v-model="answers['start-role-experience']" :question="questions[1]!" />
-                </div>
-                <div>
-                    <h3>How would you rate your own knowledge of IT / Cyber Security?</h3>
-                    <RadioQuestion v-model="answers['start-cs-knowledge']" :question="questions[2]!" />
-                </div>
-            </div>
-            <button @click="cancel">
-                Cancel
+    <section class="background-questions" aria-labelledby="background-title">
+        <h2 id="background-title">
+            A few questions before you begin
+        </h2>
+        <p>These questions ask about your experience in the role you've selected.</p>
+        <section v-for="(question, index) in questions" :key="question.id">
+            <template v-if="index !== 1 || answers['start-role'] === 'Yes, currently' || answers['start-role'] === 'Yes, in the past'">
+                <h3>{{ question.question }}</h3>
+                <RadioQuestion v-model="answers[question.id]" :question="question" />
+            </template>
+        </section>
+        <p v-if="errorMessage" role="alert">
+            {{ errorMessage }}
+        </p>
+        <div class="background-actions">
+            <button class="secondary-button" :disabled="isSubmitting" @click="cancel">
+                Back to roles
             </button>
-            <button @click="saveAnswers">
-                Submit and start survey
+            <button :disabled="isSubmitting" :aria-busy="isSubmitting" @click="saveAnswers">
+                Save and continue
             </button>
-        </PopupElement>
-    </div>
+        </div>
+    </section>
 </template>
 
-<style lang="scss">
-    @use '@/scss/pages/questionnaire.scss';
-
-.questionnaire-wrapper {
-    height: 50vh;
-    width: 50vw;
-    overflow-x: scroll;
-
-    >div {
-        padding: 5px;
-        width: 90%;
-
-        >h3 {
-            width: 100%;
-            text-align: left;
-            margin: 5px;
-        }
-    }
+<style scoped lang="scss">
+.background-questions {
+    padding-block: 28px;
+    >h2 { margin-top: 0; font-size: 1.15rem; }
+    >p { color: var(--text-muted); }
+    h3 { margin: 28px 0 16px; font-size: 1rem; line-height: 1.6; }
 }
+.background-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 28px; }
 </style>

@@ -58,23 +58,38 @@
 
 <template>
     <div class="home-page">
-        <div class="side-container">
-            <h1>Human Centered Privacy And Security Lab Cyber Security Group Frontend</h1>
-            <p>
-                Tagline
+        <section class="welcome-panel panel" aria-labelledby="welcome-title">
+            <h1 id="welcome-title">
+                Welcome to the SPARQ study
+            </h1>
+            <p class="welcome-tagline">
+                Thank you for taking part. We're studying how people experience and answer questions about cybersecurity at work.
             </p>
-            <button :class="['fancy-button', isLoggingIn ? 'inactive' : undefined]" @click="login">
+            <div class="welcome-instruction">
+                <p>
+                    You'll complete two question sets and give feedback after each.
+                    Please answer honestly, based on what you would most likely do in each situation.
+                </p>
+                <p>
+                    The wider project explores how employees and managers can work together to improve cybersecurity culture.
+                </p>
+            </div>
+            <button
+                class="fancy-button"
+                :disabled="isLoggingIn"
+                :aria-busy="isLoggingIn"
+                @click="login"
+            >
                 Log in / Sign up
             </button>
-            <i>Functional cookies will be used to provide login</i>
-        </div>
-        <div class="side-container">
+            <p class="cookie-note">
+                Functional cookies will be used to provide login
+            </p>
+        </section>
+        <div class="welcome-footer">
             <img src="https://cdn.janishutz.com/logo.jpg" alt="janishutz Logo">
-        </div>
-
-        <div class="version">
             <a :href="gitRef ? 'https://github.com/hci-group-15/frontend/compare/' + gitRef + '...main' : 'https://github.com/hci-group-15/frontend'" target="_blank">
-                <i class="fa-solid fa-code-branch"></i>
+                <i class="fa-solid fa-code-branch" aria-hidden="true"></i>
                 frontend {{ version }}
             </a>
         </div>

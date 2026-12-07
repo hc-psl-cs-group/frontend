@@ -18,33 +18,16 @@
 </script>
 
 <template>
-    <label>
-        <p v-if="!props.labelLast">{{ props.text }}</p>
-        <label class="switch">
+    <label class="switch-option" :class="{ 'label-last': props.labelLast }">
+        <span v-if="!props.labelLast" class="switch-text">{{ props.text }}</span>
+        <span class="switch">
             <input v-model="state" type="checkbox">
-            <span class="slider round"></span>
-        </label>
-        <p v-if="props.labelLast">{{ props.text }}</p>
+            <span class="slider round" aria-hidden="true"></span>
+        </span>
+        <span v-if="props.labelLast" class="switch-text">{{ props.text }}</span>
     </label>
 </template>
 
 <style scoped lang="scss">
     @use '@/scss/components/toggles.scss';
-
-    label {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        height: 1.75rem;
-        margin-left: 10px;
-
-        >label {
-            margin-right: 10px;
-        }
-
-        >p {
-            font-weight: 400;
-            color: var(--theme-bg-3-20);
-        }
-    }
 </style>

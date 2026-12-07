@@ -25,7 +25,7 @@
 </script>
 
 <template>
-    <div style="width: 100%;">
+    <div class="multiple-choice-options" role="group" :aria-label="question.question">
         <SwitchOption
             v-for="(item, index) in question.options!"
             :key="index"

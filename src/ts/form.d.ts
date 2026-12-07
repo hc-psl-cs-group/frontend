@@ -25,6 +25,14 @@ export interface Question {
     'id': string;
 
     /**
+     * Shared dashboard classification metadata, not displayed in the participant survey
+     */
+    'category'?: string;
+    'sourceCategory'?: string;
+    'group'?: string;
+    'indicator'?: string | null;
+
+    /**
      * Question to link this to. Optional
      */
     'linkedQuestionId'?: string;
