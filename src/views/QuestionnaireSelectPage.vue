@@ -153,7 +153,7 @@
                 Choose your role
             </h2>
             <p class="selection-help">
-                If you've been assigned a role, please select that one.
+                If you've been assigned a role, please select that one, else pick the one you feel more closely resembles your actual role
             </p>
             <div class="selection-grid">
                 <article v-for="(group, index) in manifest.groups" :key="index" class="selection-card">
