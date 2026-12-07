@@ -167,54 +167,101 @@
                     ...optOutOptions
                 ];
             } );
-        } catch ( error ) {
-            console.error( error );
-            alert( 'Failed to load questions' );
+        } catch {
+            errorMessage.value = 'We could not load the questions. Please try again, or ask the researcher for help.';
+        } finally {
+            isLoading.value = false;
         }
     };
 
-    const storeAnswers = () => {
-        request.put( '/responses/record', JSON.stringify(
-            {
-                'answers': answers.value,
-                'questionSetId': questionSet.value.name
-            }
-        ) );
-    };
-
     const finishQuestionnaire = async () => {
-        if ( questionSet.value.questions.length > Object.values( answers.value ).length ) {
-            alert( 'There are unanswered questions in this question set. Please answer all questions or select "Prefer not to answer"' );
+        if ( isSubmitting.value || isLoading.value || session.value?.phase !== 'questions' ) return;
+
+        if ( !questionSet.value.questions.length ) return;
+
+        if ( questionSet.value.questions.some( question => !answers.value[question.id]?.trim() ) ) {
+            alert( 'There are unanswered questions in this question set. Please answer all questions or select "Prefer not to answer" where it is offered.' );
             highlightUnansweredQuestions.value = true;
 
             return;
         }
 
-        window.scrollTo( {
-            'behavior': 'smooth',
-            'top': 0
-        } );
+        isSubmitting.value = true;
+        errorMessage.value = '';
 
         try {
-            const response = await fetch( '/surveys/study_feedback.json' );
-
-            if ( !response.ok ) {
-                throw new Error( 'Could not load follow-up questions' );
-            }
-
-            followUpQuestions.value = await response.json() as QuestionSet;
-            storeAnswers();
-            showFollowUp.value = true;
-        } catch ( error ) {
-            console.error( error );
-            alert( 'Failed to load follow-up questionnaire' );
+            await loadFollowUp();
+            await storeAnswers( answers.value, questionSet.value.name );
+            updateSession( {
+                'phase': 'feedback'
+            } );
+            logger.logEndQuestionnaire( questionSet.value.name );
+            window.scrollTo( {
+                'behavior': 'smooth',
+                'top': 0
+            } );
+        } catch {
+            errorMessage.value = 'We could not save your answers or load the next step. Your answers are still here. Please try again.';
+        } finally {
+            isSubmitting.value = false;
         }
     };
 
-    const finishFollowUp = ( feedbackAnswers: Record<string, string> ) => {
-        console.log( 'Main questionnaire answers:', answers.value );
-        console.log( 'Follow-up answers:', feedbackAnswers );
-        alert( 'Questionnaire completed!' );
+    const finishFollowUp = async ( feedbackAnswers: Record<string, string> ) => {
+        if ( isSubmitting.value || session.value?.phase !== 'feedback' ) return;
+
+        isSubmitting.value = true;
+        errorMessage.value = '';
+
+        try {
+            const assigned = session.value.sets[session.value.setIndex]!;
+
+            // Keep ratings separate so an upsert cannot replace scenario answers.
+            await storeAnswers( feedbackAnswers, assigned.name + ' - feedback' );
+            updateSession( {
+                'phase': session.value.setIndex === 0 ? 'between-sets' : 'complete'
+            } );
+            logger.logEndFollowUpQuestionnaire( assigned.name );
+            window.scrollTo( {
+                'behavior': 'smooth',
+                'top': 0
+            } );
+        } catch {
+            errorMessage.value = 'We could not save your feedback. Your answers are still here. Please try again.';
+        } finally {
+            isSubmitting.value = false;
+        }
+    };
+
+    const startNextSet = async () => {
+        if ( isLoading.value || session.value?.phase !== 'between-sets' ) return;
+
+        try {
+            updateSession( {
+                'setIndex': 1,
+                'phase': 'questions'
+            } );
+            answers.value = {};
+            questionSet.value = {
+                'name': 'Question Set',
+                'questions': []
+            };
+            questionIdxLow.value = 0;
+            questionIdxHigh.value = QUESTION_COUNT_PER_PAGE;
+            highlightUnansweredQuestions.value = false;
+            followUpQuestions.value = null;
+            await load();
+            window.scrollTo( {
+                'behavior': 'smooth',
+                'top': 0
+            } );
+        } catch {
+            errorMessage.value = 'We could not continue to the next set. Please try again.';
+        }
+    };
+
+    const logAnsweredQuestion = ( questionId: string ) => {
+        logger.logAnswerQuestion( questionSet.value.name, questionId );
     };
 
     const questionList = computed( () => {
@@ -225,94 +272,146 @@
 </script>
 
 <template>
-    <div v-if="!showFollowUp" class="questionnaire-wrapper">
-        <h1>{{ questionSet.name }}</h1>
-
-        <RouterLink to="/app">
-            Back to selector
-        </RouterLink>
-
-        <p v-if="questionSet.description">
-            {{ questionSet.description }}
+    <div class="questionnaire-wrapper">
+        <p v-if="errorMessage" role="alert">
+            {{ errorMessage }}
         </p>
-
-        <div class="progress">
-            <p>
-                Questionnaire Progress
-            </p>
-            <progress :value="Object.values( answers ).length / questionSet.questions.length" min="0" max="1"></progress>
-            <p>
-                {{ Math.round( Object.values( answers ).length / questionSet.questions.length * 100 ) }}%
-            </p>
+        <p v-if="isLoading" role="status">
+            Loading your question set…
+        </p>
+        <div v-else-if="errorMessage && !questionSet.questions.length && !followUpQuestions">
+            <button @click="load">
+                Try again
+            </button>
         </div>
-        <span>
-            <button :class="[questionIdxLow > 0 ? undefined : 'inactive']" @click="prevPage">
-                Previous page
-            </button>
-            <p>
-                Page {{ Math.ceil( questionIdxLow / QUESTION_COUNT_PER_PAGE ) + 1 }}
-                / {{ Math.ceil( questionSet.questions.length / QUESTION_COUNT_PER_PAGE ) }}
-            </p>
-            <button :class="[questionIdxHigh < questionSet.questions.length ? undefined : 'inactive']" @click="nextPage">
-                Next page
-            </button>
-        </span>
+        <div v-else-if="session?.phase === 'questions'">
+            <RouterLink to="/app" class="back-link">
+                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to study introduction
+            </RouterLink>
+            <header class="page-heading">
+                <h1>Question set {{ setNumber }} of 2</h1>
+                <p v-if="questionSet.description">
+                    {{ questionSet.description }}
+                </p>
+            </header>
 
-        <div
-            v-for="(question, index) in questionList"
-            :key="index"
-            :class="[highlightUnansweredQuestions && (answers[question.id]?.length ?? 0) === 0 ? 'unanswered' : undefined]"
-        >
-            <h2>{{ question.question }}</h2>
+            <aside v-if="questionIdxLow === 0" class="survey-reminder">
+                <strong>Please answer honestly.</strong>
+                Choose what you would most likely do in each situation, using the same work role throughout both sets.
+            </aside>
+            <div class="progress panel">
+                <div class="progress-heading">
+                    <label for="questionnaire-progress">Questionnaire Progress</label>
+                    <span class="progress-count" aria-live="polite">{{ answeredCount }} / {{ questionSet.questions.length }} answered</span>
+                    <strong>{{ Math.round( progress * 100 ) }}%</strong>
+                </div>
+                <progress id="questionnaire-progress" :value="progress" max="1"></progress>
+            </div>
+            <nav class="page-navigation" aria-label="Questionnaire pages">
+                <button class="secondary-button" :disabled="questionIdxLow === 0" @click="prevPage">
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Previous page
+                </button>
+                <p>
+                    Page {{ Math.ceil( questionIdxLow / QUESTION_COUNT_PER_PAGE ) + 1 }}
+                    / {{ Math.max( 1, Math.ceil( questionSet.questions.length / QUESTION_COUNT_PER_PAGE ) ) }}
+                </p>
+                <button class="secondary-button" :disabled="questionIdxHigh >= questionSet.questions.length" @click="nextPage">
+                    Next page <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </button>
+            </nav>
 
-            <p v-if="question.explanation">
-                {{ question.explanation }}
-            </p>
-
-            <MultipleChoiceQuestion
-                v-if="question.type === 'multiple'"
-                v-model="answers[question.id]"
-                :question="question"
-            />
-
-            <RadioQuestion
-                v-if="question.type === 'radio'"
-                v-model="answers[question.id]"
-                :question="question"
-            />
-
-            <textarea
-                v-if="question.type === 'textarea'"
-                v-model="answers[question.id]"
-                placeholder="Your response..."
-                rows="7"
-            ></textarea>
-
-            <input
-                v-if="question.type === 'short-text'"
-                v-model="answers[question.id]"
-                placeholder="Your response..."
-                type="text"
+            <section
+                v-for="(question, index) in questionList"
+                :key="index"
+                class="question-card panel"
+                :class="{ unanswered: highlightUnansweredQuestions && (answers[question.id]?.length ?? 0) === 0 }"
+                :aria-labelledby="'question-' + question.id"
             >
-        </div>
-        <button v-if="questionIdxHigh >= questionSet.questions.length" @click="finishQuestionnaire">
-            Submit
-        </button>
-        <span v-else>
-            <button v-if="questionIdxLow > 0" @click="prevPage">
-                Previous page
-            </button>
-            <button @click="nextPage">
-                Next page
-            </button>
-        </span>
-    </div>
+                <div class="question-meta">
+                    <span class="question-number">Question {{ questionIdxLow + index + 1 }}</span>
+                    <span v-if="(answers[question.id]?.length ?? 0) > 0" class="answer-status">
+                        Answered
+                    </span>
+                    <span v-else-if="highlightUnansweredQuestions" class="unanswered-status">Unanswered</span>
+                </div>
+                <h2 :id="'question-' + question.id">
+                    {{ question.question }}
+                </h2>
+                <p v-if="question.explanation" class="question-explanation">
+                    {{ question.explanation }}
+                </p>
 
-    <QuestionnaireFollowUp
-        v-else-if="followUpQuestions"
-        :questions="followUpQuestions.questions"
-        @finish="finishFollowUp"
-    />
+                <MultipleChoiceQuestion
+                    v-if="question.type === 'multiple'"
+                    v-model="answers[question.id]"
+                    :question="question"
+                    @change="logAnsweredQuestion( question.id )"
+                />
+                <RadioQuestion
+                    v-if="question.type === 'radio'"
+                    v-model="answers[question.id]"
+                    :question="question"
+                    @change="logAnsweredQuestion( question.id )"
+                />
+                <textarea
+                    v-if="question.type === 'textarea'"
+                    v-model="answers[question.id]"
+                    :aria-labelledby="'question-' + question.id"
+                    placeholder="Your response..."
+                    rows="7"
+                    @focusout="logAnsweredQuestion( question.id )"
+                ></textarea>
+                <input
+                    v-if="question.type === 'short-text'"
+                    v-model="answers[question.id]"
+                    :aria-labelledby="'question-' + question.id"
+                    placeholder="Your response..."
+                    type="text"
+                    @focusout="logAnsweredQuestion( question.id )"
+                >
+            </section>
+            <nav class="page-navigation bottom-navigation" aria-label="Continue questionnaire">
+                <button class="secondary-button" :disabled="questionIdxLow === 0" @click="prevPage">
+                    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Previous page
+                </button>
+                <p v-if="questionSet.questions.length" class="question-range">
+                    {{ questionIdxLow + 1 }}–{{ Math.min( questionIdxHigh, questionSet.questions.length ) }}
+                    of {{ questionSet.questions.length }}
+                </p>
+                <button
+                    v-if="questionIdxHigh >= questionSet.questions.length"
+                    :disabled="isSubmitting"
+                    :aria-busy="isSubmitting"
+                    @click="finishQuestionnaire"
+                >
+                    Submit <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </button>
+                <button v-else @click="nextPage">
+                    Next page <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </button>
+            </nav>
+        </div>
+        <QuestionnaireFollowUp
+            v-else-if="showFollowUp && followUpQuestions"
+            :questions="followUpQuestions.questions"
+            :set-number="setNumber"
+            :is-submitting="isSubmitting"
+            @finish="finishFollowUp"
+        />
+        <section v-else-if="session?.phase === 'between-sets'" class="page-heading">
+            <h1>One set completed</h1>
+            <p>Thank you. You'll now answer the second question set and give feedback on it.</p>
+            <p>Use the same work role as before. Continue when you're ready.</p>
+            <button @click="startNextSet">
+                Start question set 2
+            </button>
+        </section>
+        <section v-else-if="session?.phase === 'complete'" class="page-heading">
+            <h1>Both question sets completed</h1>
+            <p>Thank you for taking part in the SPARQ study.</p>
+            <p>Please let the researcher know that you've finished this part of the study.</p>
+        </section>
+    </div>
 </template>
 
 <style lang="scss">
