@@ -16,7 +16,8 @@
     }>();
 
     const closePopup = () => {
-        isOpen.value = false;
+        if ( props.showClose )
+            isOpen.value = false;
     };
 </script>
 
