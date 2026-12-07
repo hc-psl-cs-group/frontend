@@ -23,8 +23,8 @@
         } catch ( e ) {
             if ( e instanceof sdk.request.AuthError ) {
                 throw e;
-            } else if ( ( e as Error ).message === 'ERR_402' ) {
-                console.log( 'Error' );
+            } else {
+                throw e;
             }
         }
 
@@ -43,11 +43,7 @@
     };
 
     const login = () => {
-        if ( isLoggingIn.value ) return;
-
-        isLoggingIn.value = true;
-        sdk.auth.login();
-        isLoggingIn.value = false;
+        router.push( '/auth' );
     };
 
     const version = ( import.meta.env.VITE_GIT_REF ? ( import.meta.env.VITE_GIT_REF as string ).slice( 0, 10 ) : 'dev' ) + ( import.meta.env.PROD ? '-prod' : '-dev' );
