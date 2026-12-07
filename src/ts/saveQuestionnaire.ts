@@ -8,10 +8,14 @@ export const storeAnswers = async (
     },
     questionSetId: string
 ) => {
-    return await request.put( '/responses/record', JSON.stringify(
+    const response = await request.put( '/responses/record', JSON.stringify(
         {
             'answers': answers,
             'questionSetId': questionSetId
         }
     ) );
+
+    if ( !response.ok ) throw new Error( 'Could not save answers' );
+
+    return response;
 };

@@ -4,6 +4,11 @@
         computed,
         ref
     } from 'vue';
+    import {
+        type StudySession,
+        readStudySession,
+        saveStudySession
+    } from '@/ts/studySession';
     import MultipleChoiceQuestion from '@/components/questionnaire/MultipleChoiceQuestion.vue';
     import type {
         QuestionSet
@@ -11,6 +16,7 @@
     import QuestionnaireFollowUp from '@/views/QuestionnaireFollowUp.vue';
     import RadioQuestion from '@/components/questionnaire/RadioQuestion.vue';
     import logger from '@/ts/logger';
+    import router from '@/router';
     import {
         storeAnswers
     } from '@/ts/saveQuestionnaire';
@@ -37,7 +43,12 @@
     const questionIdxLow = ref( 0 );
     const questionIdxHigh = ref( QUESTION_COUNT_PER_PAGE );
     const highlightUnansweredQuestions = ref( false );
-    const showFollowUp = ref( false );
+    const session = ref<StudySession | null>( null );
+    const isLoading = ref( true );
+    const isSubmitting = ref( false );
+    const errorMessage = ref( '' );
+    const showFollowUp = computed( () => session.value?.phase === 'feedback' );
+    const setNumber = computed( () => ( session.value?.setIndex ?? 0 ) + 1 );
     const followUpQuestions = ref<QuestionSet | null>( null );
     const questionSet: Ref<QuestionSet> = ref( {
         'name': 'Question Set',
@@ -48,6 +59,12 @@
     const answers: Ref<{
         [id: string]: string
     }> = ref( {} );
+    const answeredCount = computed( () => Object.values( answers.value ).length );
+    const progress = computed( () => {
+        return questionSet.value.questions.length
+            ? answeredCount.value / questionSet.value.questions.length
+            : 0;
+    } );
 
     const nextPage = () => {
         if ( questionIdxHigh.value >= questionSet.value.questions.length ) return;
@@ -73,24 +90,60 @@
         } );
     };
 
+    const updateSession = ( changes: Partial<StudySession> ) => {
+        if ( !session.value ) throw new Error( 'No study session' );
+
+        const next = {
+            ...session.value,
+            ...changes
+        };
+
+        saveStudySession( next );
+        session.value = next;
+    };
+
+    const loadFollowUp = async () => {
+        const response = await fetch( '/surveys/study_feedback.json' );
+
+        if ( !response.ok ) throw new Error( 'Could not load feedback questions' );
+
+        followUpQuestions.value = await response.json() as QuestionSet;
+    };
+
     const load = async () => {
-        const file = location.search.substring(
-            location.search.indexOf( 'q=' ) + 2
-        );
+        isLoading.value = true;
+        errorMessage.value = '';
 
         try {
-            const endIdx = file.indexOf( '&' );
+            session.value = readStudySession();
 
-            questionSet.value = await (
-                await fetch(
-                    file.slice(
-                        0,
-                        endIdx >= 0 ? endIdx : undefined
-                    )
-                )
-            ).json() as QuestionSet;
+            if ( !session.value ) {
+                await router.replace( '/app' );
 
-            logger.logStartQuestionnaire( questionSet.value.name );
+                return;
+            }
+
+            // Condition names and source paths never appear in participant URLs.
+            if ( location.search ) await router.replace( '/questions' );
+
+            if ( session.value.phase === 'feedback' ) {
+                await loadFollowUp();
+
+                return;
+            }
+
+            if ( session.value.phase !== 'questions' ) return;
+
+            const assigned = session.value.sets[session.value.setIndex];
+
+            if ( !assigned ) throw new Error( 'No assigned question set' );
+
+            const response = await fetch( assigned.url );
+
+            if ( !response.ok ) throw new Error( 'Could not load questions' );
+
+            questionSet.value = await response.json() as QuestionSet;
+            logger.logStartQuestionnaire( questionSet.value.name, setNumber.value );
             // Randomize question order
             questionSet.value.questions = shuffle(
                 questionSet.value.questions
@@ -120,6 +173,15 @@
         }
     };
 
+    const storeAnswers = () => {
+        request.put( '/responses/record', JSON.stringify(
+            {
+                'answers': answers.value,
+                'questionSetId': questionSet.value.name
+            }
+        ) );
+    };
+
     const finishQuestionnaire = async () => {
         if ( questionSet.value.questions.length > Object.values( answers.value ).length ) {
             alert( 'There are unanswered questions in this question set. Please answer all questions or select "Prefer not to answer"' );
@@ -141,28 +203,23 @@
             }
 
             followUpQuestions.value = await response.json() as QuestionSet;
-            storeAnswers( answers.value, questionSet.value.name );
-            logger.logEndQuestionnaire( questionSet.value.name );
+            storeAnswers();
             showFollowUp.value = true;
         } catch ( error ) {
             console.error( error );
-            alert( 'Failed to load follow-up questionnaire or save your answers' );
+            alert( 'Failed to load follow-up questionnaire' );
         }
     };
 
     const finishFollowUp = ( feedbackAnswers: Record<string, string> ) => {
+        console.log( 'Main questionnaire answers:', answers.value );
+        console.log( 'Follow-up answers:', feedbackAnswers );
         alert( 'Questionnaire completed!' );
-        logger.logEndFollowUpQuestionnaire( questionSet.value.name );
-        storeAnswers( feedbackAnswers, questionSet.value.name );
     };
 
     const questionList = computed( () => {
         return questionSet.value.questions.slice( questionIdxLow.value, questionIdxHigh.value );
     } );
-
-    const logAnsweredQuestion = ( questionId: string ) => {
-        logger.logAnswerQuestion( questionSet.value.name, questionId );
-    };
 
     load();
 </script>
@@ -183,11 +240,7 @@
             <p>
                 Questionnaire Progress
             </p>
-            <progress
-                :value="questionSet.questions.length > 0 ? Object.values( answers ).length / questionSet.questions.length : 0"
-                min="0"
-                max="1"
-            ></progress>
+            <progress :value="Object.values( answers ).length / questionSet.questions.length" min="0" max="1"></progress>
             <p>
                 {{ Math.round( Object.values( answers ).length / questionSet.questions.length * 100 ) }}%
             </p>
@@ -220,14 +273,12 @@
                 v-if="question.type === 'multiple'"
                 v-model="answers[question.id]"
                 :question="question"
-                @change="logAnsweredQuestion( question.id )"
             />
 
             <RadioQuestion
                 v-if="question.type === 'radio'"
                 v-model="answers[question.id]"
                 :question="question"
-                @change="logAnsweredQuestion( question.id )"
             />
 
             <textarea
@@ -235,7 +286,6 @@
                 v-model="answers[question.id]"
                 placeholder="Your response..."
                 rows="7"
-                @focusout="logAnsweredQuestion( question.id )"
             ></textarea>
 
             <input
@@ -243,7 +293,6 @@
                 v-model="answers[question.id]"
                 placeholder="Your response..."
                 type="text"
-                @focusout="logAnsweredQuestion( question.id )"
             >
         </div>
         <button v-if="questionIdxHigh >= questionSet.questions.length" @click="finishQuestionnaire">

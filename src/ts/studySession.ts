@@ -1,0 +1,83 @@
+import type {
+    Manifest
+} from '@/ts/form';
+
+export type StudyPhase = 'questions' | 'feedback' | 'between-sets' | 'complete';
+
+export interface StudySession {
+    'version': 1;
+    'groupId': string;
+    'sets': Manifest['questionSets'];
+    'setIndex': number;
+    'phase': StudyPhase;
+}
+
+const STORAGE_KEY = 'sparq-study-session-v1';
+
+// Only assignment and progress are stored here, never participant responses.
+export const readStudySession = (): StudySession | null => {
+    const saved = sessionStorage.getItem( STORAGE_KEY );
+
+    if ( !saved ) return null;
+
+    try {
+        const session = JSON.parse( saved ) as StudySession;
+
+        if ( session.version !== 1 || typeof session.groupId !== 'string'
+            || !Array.isArray( session.sets ) || session.sets.length !== 2
+            || !session.sets.every( set => typeof set.name === 'string'
+                && typeof set.url === 'string' && set.url.startsWith( '/surveys/' ) )
+            || session.sets[0]?.url === session.sets[1]?.url
+            || ![
+                0,
+                1
+            ].includes( session.setIndex )
+            || ![
+                'questions',
+                'feedback',
+                'between-sets',
+                'complete'
+            ].includes( session.phase )
+            || ( session.phase === 'between-sets' && session.setIndex !== 0 )
+            || ( session.phase === 'complete' && session.setIndex !== 1 ) ) return null;
+
+        return session;
+    } catch {
+        return null;
+    }
+};
+
+export const saveStudySession = ( session: StudySession ) => {
+    sessionStorage.setItem( STORAGE_KEY, JSON.stringify( session ) );
+};
+
+export const prepareStudySession = ( manifest: Manifest, groupId: string ): StudySession => {
+    const sets = manifest.questionSets.filter( set => set.groups?.includes( groupId ) );
+
+    if ( sets.length !== 2 || sets[0]?.url === sets[1]?.url ) {
+        throw new Error( 'The study requires two question sets for this role.' );
+    }
+
+    const existing = readStudySession();
+
+    if ( existing?.groupId === groupId
+        && existing.sets.every( assigned => sets.some( set => set.url === assigned.url && set.name === assigned.name ) ) ) {
+        return existing;
+    }
+
+    const session: StudySession = {
+        'version': 1,
+        'groupId': groupId,
+        'sets': Math.random() < 0.5 ? sets : [ ...sets ].reverse(),
+        'setIndex': 0,
+        'phase': 'questions'
+    };
+
+    saveStudySession( session );
+
+    return session;
+};
+
+export const clearStudySession = () => {
+    sessionStorage.removeItem( STORAGE_KEY );
+};

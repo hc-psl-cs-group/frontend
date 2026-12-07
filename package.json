@@ -7,10 +7,13 @@
         "dev": "vite",
         "build": "run-p type-check \"build-only {@}\" --",
         "preview": "vite preview",
+        "test": "node --test tests/*.test.cjs",
         "build-only": "vite build",
         "lint": "eslint ./src",
         "lint-fix": "eslint ./src --fix",
-        "type-check": "vue-tsc --build"
+        "type-check": "vue-tsc --build",
+        "sync:surveys": "python3 scripts/sync-surveys.py",
+        "check:surveys": "python3 scripts/sync-surveys.py --check"
     },
     "dependencies": {
         "@flaglogr/js": "^0.3.0",
