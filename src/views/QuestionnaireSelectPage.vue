@@ -1,8 +1,6 @@
 <script setup lang="ts">
     import {
-        type ComputedRef,
         type Ref,
-        computed,
         ref
     } from 'vue';
     import InitialQuestionnaire from '@/components/elements/InitialQuestionnaire.vue';
@@ -22,7 +20,6 @@
         'questionSets': [],
         'groups': []
     } );
-
     const selectedGroupId = ref( '' );
     const pendingGroupId = ref( '' );
     const showInitialQuestionnaire = ref( false );

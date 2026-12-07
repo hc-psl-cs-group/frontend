@@ -48,6 +48,7 @@
             } ) );
 
             if ( res.ok ) {
+                store.isAuth = true;
                 router.push( '/app' );
             } else {
                 alert( 'Login failed' );
@@ -68,9 +69,11 @@
             'username': username.value
         } ) );
 
-        if ( res.ok )
+
+        if ( res.ok ) {
+            store.isAuth = true;
             router.push( '/app' );
-        else if ( res.status === 409 )
+        } else if ( res.status === 409 )
             alert( 'User with this username exists already' );
         else
             alert( 'Signup failed' );
