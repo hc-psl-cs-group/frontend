@@ -153,8 +153,7 @@
                 Choose your role
             </h2>
             <p class="selection-help">
-                If you've been assigned a role, please select that one. Otherwise, check with the group before choosing.
-                You'll use the same role for both question sets.
+                If you've been assigned a role, please select that one.
             </p>
             <div class="selection-grid">
                 <article v-for="(group, index) in manifest.groups" :key="index" class="selection-card">
