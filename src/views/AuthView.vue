@@ -41,6 +41,8 @@
     const login = async () => {
         if ( username.value.length < 4 || pw.value.length < 4 ) return alert( 'Username or password too short' );
 
+        if ( username.value.length > 128 || pw.value.length > 128 ) return alert( 'Username or password too long' );
+
         try {
             const res = await request.post( '/auth/v2/login', JSON.stringify( {
                 'pass': pw.value,
@@ -63,6 +65,8 @@
 
     const signup = async () => {
         if ( username.value.length < 4 || pw.value.length < 4 ) return alert( 'Failed to sign up. Password or username is too short' );
+
+        if ( username.value.length > 128 || pw.value.length > 128 ) return alert( 'Username or password too long' );
 
         const res = await request.post( '/auth/v2/signup', JSON.stringify( {
             'pass': pw.value,
