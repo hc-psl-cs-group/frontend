@@ -84,7 +84,7 @@
         </section>
         <div class="welcome-footer">
             <img src="https://cdn.janishutz.com/logo.jpg" alt="janishutz Logo">
-            <a :href="gitRef ? 'https://github.com/hci-group-15/frontend/compare/' + gitRef + '...main' : 'https://github.com/hci-group-15/frontend'" target="_blank">
+            <a :href="gitRef ? 'https://github.com/hc-psl-cs-group/frontend/compare/' + gitRef + '...main' : 'https://github.com/hc-psl-cs-group/frontend'" target="_blank">
                 <i class="fa-solid fa-code-branch" aria-hidden="true"></i>
                 frontend {{ version }}
             </a>
