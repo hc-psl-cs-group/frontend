@@ -19,6 +19,15 @@ const router = createRouter( {
             }
         },
         {
+            'path': '/auth',
+            'name': 'auth',
+            'component': () => import( '@/views/AuthView.vue' ),
+            'meta': {
+                'title': 'Auth',
+                'auth': false
+            }
+        },
+        {
             'path': '/app',
             'name': 'app',
             'component': () => import( '@/views/QuestionnaireSelectPage.vue' ),
@@ -44,9 +53,9 @@ router.beforeEach( to => {
 
     if ( to.meta.auth && !store.isAuth ) {
         return {
-            'name': 'home'
+            'name': 'auth'
         };
-    } else if ( to.name === 'home' && store.isAuth ) {
+    } else if ( ( to.name === 'home' || to.name === 'auth' ) && store.isAuth ) {
         return {
             'name': 'app'
         };

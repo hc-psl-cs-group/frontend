@@ -23,8 +23,8 @@
         } catch ( e ) {
             if ( e instanceof sdk.request.AuthError ) {
                 throw e;
-            } else if ( ( e as Error ).message === 'ERR_402' ) {
-                console.log( 'Error' );
+            } else {
+                throw e;
             }
         }
 
