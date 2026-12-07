@@ -1,56 +1,56 @@
-/* https://www.w3schools.com/howto/tryit.asp?filename=tryhow_css_switch */
+.switch-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--theme-on-app);
+
+  &.label-last { justify-content: flex-start; }
+  .switch-text { min-width: 0; overflow-wrap: anywhere; }
+}
+
 .switch {
   position: relative;
   display: inline-block;
-  width: 50px;
-  height: 25px;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 26px;
 
   >input {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
     opacity: 0;
-    width: 0;
-    height: 0;
+    cursor: pointer;
 
-    &:checked+.slider {
-      background-color: var(--theme-secondary-hover);
-    }
-
-    &:checked+.slider:before {
-      -webkit-transform: translateX(26px);
-      -ms-transform: translateX(26px);
-      transform: translateX(26px);
-    }
+    &:checked + .slider { background: var(--theme-primary); border-color: var(--theme-primary); }
+    &:checked + .slider::before { transform: translateX(18px); background: var(--theme-on-primary); }
+    &:focus-visible + .slider { outline: 3px solid var(--focus-ring); outline-offset: 4px; }
   }
 
   >.slider {
     position: absolute;
-    cursor: pointer;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-color: var(--theme-secondary);
-    -webkit-transition: .4s;
-    transition: .4s;
+    inset: 0;
+    border: 1px solid var(--surface-border);
+    border-radius: 999px;
+    background: var(--surface-border);
+    transition: background-color 0.18s;
 
-    &:before {
+    &::before {
       position: absolute;
-      content: "";
+      content: '';
       height: 18px;
       width: 18px;
       left: 3px;
-      bottom: 3px;
-      background-color: var(--theme-on-secondary);
-      -webkit-transition: .4s;
-      transition: .4s;
-    }
-
-    /* Rounded sliders */
-    &.round {
-      border-radius: 34px;
-
-      &:before {
-        border-radius: 50%;
-      }
+      top: 3px;
+      border-radius: 50%;
+      background: var(--theme-on-app);
+      transition: transform 0.18s;
     }
   }
 }

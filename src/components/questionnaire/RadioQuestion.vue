@@ -10,25 +10,21 @@
 </script>
 
 <template>
-    <table>
-        <tbody>
-            <tr
-                v-for="(option, index) in props.question.options!"
-                :key="index"
+    <div class="answer-options" role="radiogroup" :aria-label="question.question">
+        <label
+            v-for="(option, index) in props.question.options!"
+            :key="index"
+            class="answer-option"
+            :for="question.id + '-option-' + index"
+        >
+            <input
+                :id="question.id + '-option-' + index"
+                v-model="answer"
+                type="radio"
+                :name="question.id"
+                :value="option"
             >
-                <td>
-                    <input
-                        :id="question.id + '-option-' + index"
-                        v-model="answer"
-                        type="radio"
-                        :name="question.id"
-                        :value="option"
-                    >
-                </td>
-                <td>
-                    <label :for="question.id + '-option-' + index">{{ option }}</label>
-                </td>
-            </tr>
-        </tbody>
-    </table>
+            <span>{{ option }}</span>
+        </label>
+    </div>
 </template>

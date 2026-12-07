@@ -1,6 +1,6 @@
 {
     "$schema": "https://github.com/hc-psl-cs-group/frontend/raw/refs/heads/main/manifest.schema.json",
-    "name": "Security Culture Survey",
+    "name": "the SPARQ study",
     "description": "Role-tailored vs. generic security-culture situation questions.",
     "questionSets": [
         {

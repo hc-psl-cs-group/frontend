@@ -1,37 +1,68 @@
-/* Primary styling for the page */
 #app {
-  transition: 0.5s;
+  width: 100%;
+  min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  font-size: 1rem;
-  width: 100vw;
-  height: 100vh;
-  margin: 0;
+}
+
+#main { display: flex; flex-direction: column; min-height: 100vh; }
+#content { flex: 1; width: 100%; padding: 24px 24px 56px; }
+
+.site-header {
   display: flex;
-  justify-content: center;
   align-items: center;
-  flex-direction: column;
-  text-align: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: min(1120px, calc(100% - 48px));
+  min-height: 80px;
+  padding-block: 16px;
+  margin-inline: auto;
+  border-bottom: 1px solid var(--surface-border);
 }
 
-/* Vue intra-page transitions */
-.scale-enter-active,
-.scale-leave-active {
-  transition: all 0.5s ease;
+.site-brand {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 13px;
+  font-family: var(--font-heading);
+
+  strong { display: block; font-size: 1.15rem; }
+  small { display: block; color: var(--text-muted); font-size: 0.7rem; overflow-wrap: anywhere; }
 }
 
-.scale-enter-from,
-.scale-leave-to {
-  opacity: 0;
-  transform: scale(0.9);
+.site-footer {
+  width: min(1120px, calc(100% - 48px));
+  margin: auto auto 0;
+  padding: 24px 0;
+  border-top: 1px solid var(--surface-border);
+  color: var(--text-muted);
+  font: 0.7rem/1.8 var(--font-heading);
+  text-align: left;
 }
 
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.2s ease;
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 24px;
+  z-index: 1000;
+  padding: 12px 20px;
+  border-radius: 12px;
+  background: var(--theme-primary);
+  color: var(--theme-on-primary);
+
+  &:focus { top: 12px; }
 }
 
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
+.scale-enter-active, .scale-leave-active { transition: transform 0.2s, opacity 0.2s; }
+.scale-enter-from, .scale-leave-to { opacity: 0; transform: translateY(6px); }
+.fade-enter-active, .fade-leave-active { transition: opacity 0.15s; }
+.fade-enter-from, .fade-leave-to { opacity: 0; }
+
+@media (max-width: 600px) {
+  #content { padding: 16px 16px 32px; }
+  .site-header { min-height: 82px; width: calc(100% - 32px); }
+  .site-footer { width: calc(100% - 32px); }
+  .site-brand small { font-size: 0.6rem; }
+  .site-brand { gap: 9px; }
 }
