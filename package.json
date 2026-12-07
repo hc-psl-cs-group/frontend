@@ -10,7 +10,9 @@
         "build-only": "vite build",
         "lint": "eslint ./src",
         "lint-fix": "eslint ./src --fix",
-        "type-check": "vue-tsc --build"
+        "type-check": "vue-tsc --build",
+        "sync:surveys": "python3 scripts/sync-surveys.py",
+        "check:surveys": "python3 scripts/sync-surveys.py --check"
     },
     "dependencies": {
         "@fortawesome/fontawesome-free": "^7.3.1",

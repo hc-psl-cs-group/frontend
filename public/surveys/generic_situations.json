@@ -1,5 +1,5 @@
 {
-    "$schema": "https://github.com/hc-psl-cs-group/frontend/raw/main/questions.schema.json",
+    "$schema": "../../questions.schema.json",
     "name": "Generic situations",
     "description": "These situations come up in many workplaces. Pick what you would most likely do in practice, not what the rules say. Every option is something people really do.",
     "questions": [
@@ -13,7 +13,11 @@
                 "Adapt one I already use, so I can still remember it.",
                 "Reuse one from a private account, so I am set up quickly.",
                 "Prefer not to answer"
-            ]
+            ],
+            "category": "Password management",
+            "sourceCategory": "Password management",
+            "group": "accounts-online",
+            "indicator": null
         },
         {
             "type": "radio",
@@ -25,7 +29,11 @@
                 "Log in on their computer and let them work, so they are not blocked.",
                 "Send them my login, so they can work on their own tonight.",
                 "Prefer not to answer"
-            ]
+            ],
+            "category": "Password management",
+            "sourceCategory": "Password management",
+            "group": "accounts-online",
+            "indicator": null
         },
         {
             "type": "radio",
@@ -37,7 +45,11 @@
                 "A word with a number added, so I can remember it.",
                 "A short password I already use elsewhere, so I have one less to remember.",
                 "Prefer not to answer"
-            ]
+            ],
+            "category": "Password management",
+            "sourceCategory": "Password management",
+            "group": "accounts-online",
+            "indicator": null
         },
         {
             "type": "radio",
@@ -49,7 +61,11 @@
                 "Open it, since I know the sender.",
                 "Open it and sign in if asked, since I need to see it.",
                 "Prefer not to answer"
-            ]
+            ],
+            "category": "Email use",
+            "sourceCategory": "Email use",
+            "group": "accounts-online",
+            "indicator": null
         },
         {
             "type": "radio",
@@ -61,7 +77,11 @@
                 "Click to have a look but enter nothing, since it could be genuine.",
                 "Click and sign in when asked, since I want to see it.",
                 "Prefer not to answer"
-            ]
+            ],
+            "category": "Email use",
+            "sourceCategory": "Email use",
+            "group": "accounts-online",
+            "indicator": null
         },
         {
             "type": "radio",
@@ -73,7 +93,11 @@
                 "Open it if the email reads professionally, since it is probably genuine.",
                 "Open it, since handling such files is part of my job.",
                 "Prefer not to answer"
-            ]
+            ],
+            "category": "Email use",
+            "sourceCategory": "Email use",
+            "group": "accounts-online",
+            "indicator": null
         },
         {
             "type": "radio",
@@ -85,7 +109,11 @@
                 "Use it, and remove it again if it causes problems.",
                 "Use it straight away, since the time saving matters most right now.",
                 "Prefer not to answer"
-            ]
+            ],
+            "category": "Internet use",
+            "sourceCategory": "Internet use",
+            "group": "accounts-online",
+            "indicator": null
         },
         {
             "type": "radio",
@@ -97,7 +125,11 @@
                 "Continue and browse normally, since such warnings are often false alarms.",
                 "Continue and download what it offers, since it is what I was looking for.",
                 "Prefer not to answer"
-            ]
+            ],
+            "category": "Internet use",
+            "sourceCategory": "Internet use",
+            "group": "accounts-online",
+            "indicator": null
         },
         {
             "type": "radio",
@@ -109,7 +141,11 @@
                 "Remove only the most obvious details, then use it.",
                 "Paste it in as it is, since I need the result quickly.",
                 "Prefer not to answer"
-            ]
+            ],
+            "category": "Information handling",
+            "sourceCategory": "Internet use",
+            "group": "devices-information",
+            "indicator": null
         },
         {
             "type": "radio",
@@ -121,7 +157,11 @@
                 "Read the announcement, and change something only if it clearly affects me.",
                 "Ignore the announcement, since my profile only shows ordinary information.",
                 "Prefer not to answer"
-            ]
+            ],
+            "category": "Social media use",
+            "sourceCategory": "Social media use",
+            "group": "accounts-online",
+            "indicator": null
         },
         {
             "type": "radio",
@@ -133,7 +173,11 @@
                 "Post it, and take it down if someone objects.",
                 "Post it with details and pictures, since concrete stories get attention.",
                 "Prefer not to answer"
-            ]
+            ],
+            "category": "Social media use",
+            "sourceCategory": "Social media use",
+            "group": "accounts-online",
+            "indicator": null
         },
         {
             "type": "radio",
@@ -145,7 +189,11 @@
                 "Share a few details that seem harmless, since the group helps me too.",
                 "Answer openly, since most of it could be guessed anyway.",
                 "Prefer not to answer"
-            ]
+            ],
+            "category": "Social media use",
+            "sourceCategory": "Social media use",
+            "group": "accounts-online",
+            "indicator": null
         },
         {
             "type": "radio",
@@ -157,7 +205,11 @@
                 "Lock it and leave it, since a locked laptop is protected.",
                 "Leave it as it is, since I am only gone for a moment.",
                 "Prefer not to answer"
-            ]
+            ],
+            "category": "Mobile devices",
+            "sourceCategory": "Mobile devices",
+            "group": "devices-information",
+            "indicator": null
         },
         {
             "type": "radio",
@@ -169,7 +221,11 @@
                 "Send it over the public Wi-Fi as a password-protected email attachment, and send the password separately.",
                 "Send it over the public Wi-Fi as a normal email attachment, since that is the quickest way or I don't know how to do any of the others.",
                 "Prefer not to answer"
-            ]
+            ],
+            "category": "Mobile devices",
+            "sourceCategory": "Mobile devices",
+            "group": "devices-information",
+            "indicator": null
         },
         {
             "type": "radio",
@@ -181,7 +237,11 @@
                 "Work normally, and switch windows if someone looks.",
                 "Work normally, since other passengers are not interested in my screen.",
                 "Prefer not to answer"
-            ]
+            ],
+            "category": "Mobile devices",
+            "sourceCategory": "Mobile devices",
+            "group": "devices-information",
+            "indicator": null
         },
         {
             "type": "radio",
@@ -204,7 +264,11 @@
                 "Tear them up and put them in the paper recycling.",
                 "Put them in the normal paper bin, like any other paper.",
                 "Prefer not to answer"
-            ]
+            ],
+            "category": "Information handling",
+            "sourceCategory": "Information handling",
+            "group": "devices-information",
+            "indicator": null
         },
         {
             "type": "radio",
@@ -216,7 +280,11 @@
                 "Plug it into a private device, to see what is on it.",
                 "Plug it into my work laptop, to see what is on it.",
                 "Prefer not to answer"
-            ]
+            ],
+            "category": "Information handling",
+            "sourceCategory": "Information handling",
+            "group": "devices-information",
+            "indicator": null
         },
         {
             "type": "radio",
@@ -228,7 +296,11 @@
                 "Turn them face down or cover them.",
                 "Leave them as they are, since I will be back soon.",
                 "Prefer not to answer"
-            ]
+            ],
+            "category": "Information handling",
+            "sourceCategory": "Information handling",
+            "group": "devices-information",
+            "indicator": null
         },
         {
             "type": "radio",
@@ -240,7 +312,11 @@
                 "Talk quietly, since the matter is urgent.",
                 "Talk normally, since nobody here knows the context.",
                 "Prefer not to answer"
-            ]
+            ],
+            "category": "Information handling",
+            "sourceCategory": "Information handling",
+            "group": "devices-information",
+            "indicator": null
         },
         {
             "type": "radio",
@@ -252,7 +328,11 @@
                 "Mention it to a colleague.",
                 "Carry on, since visitors are common here.",
                 "Prefer not to answer"
-            ]
+            ],
+            "category": "Incident reporting",
+            "sourceCategory": "Incident reporting",
+            "group": "reporting-policy",
+            "indicator": null
         },
         {
             "type": "radio",
@@ -264,7 +344,11 @@
                 "Say nothing to them, but mention it to other colleagues.",
                 "Leave it, since how they work is their business.",
                 "Prefer not to answer"
-            ]
+            ],
+            "category": "Incident reporting",
+            "sourceCategory": "Incident reporting",
+            "group": "reporting-policy",
+            "indicator": null
         },
         {
             "type": "radio",
@@ -276,7 +360,11 @@
                 "Watch whether it happens again before doing anything.",
                 "Leave it, since nothing seems to have happened.",
                 "Prefer not to answer"
-            ]
+            ],
+            "category": "Incident reporting",
+            "sourceCategory": "Incident reporting",
+            "group": "reporting-policy",
+            "indicator": null
         },
         {
             "type": "radio",
@@ -288,7 +376,11 @@
                 "Ask the recipient to delete it, and leave it at that.",
                 "Leave it, since the content was not that sensitive.",
                 "Prefer not to answer"
-            ]
+            ],
+            "category": "Incident reporting",
+            "sourceCategory": "Incident reporting",
+            "group": "reporting-policy",
+            "indicator": null
         },
         {
             "type": "radio",
@@ -300,7 +392,11 @@
                 "Click through it now, since I know most of the content.",
                 "Leave it until someone reminds me, since my work comes first.",
                 "Prefer not to answer"
-            ]
+            ],
+            "category": "Training and policy",
+            "sourceCategory": "Training and policy",
+            "group": "reporting-policy",
+            "indicator": null
         },
         {
             "type": "radio",
@@ -312,7 +408,11 @@
                 "Wait for a colleague's summary, since that saves time.",
                 "Carry on as before, since my way of working has been fine so far.",
                 "Prefer not to answer"
-            ]
+            ],
+            "category": "Training and policy",
+            "sourceCategory": "Training and policy",
+            "group": "reporting-policy",
+            "indicator": null
         },
         {
             "type": "radio",
@@ -324,7 +424,11 @@
                 "The deadline holds, and the requirement is dealt with afterwards.",
                 "The deadline holds, and the requirement is dropped.",
                 "Prefer not to answer"
-            ]
+            ],
+            "category": "Security culture",
+            "sourceCategory": "Security culture",
+            "group": "organization",
+            "indicator": "leadership"
         },
         {
             "type": "radio",
@@ -336,7 +440,11 @@
                 "They get an informal exception.",
                 "They do it their own way, and nobody objects.",
                 "Prefer not to answer"
-            ]
+            ],
+            "category": "Security culture",
+            "sourceCategory": "Security culture",
+            "group": "organization",
+            "indicator": "leadership"
         },
         {
             "type": "radio",
@@ -348,7 +456,11 @@
                 "I would have to ask around.",
                 "I am not sure such a rule exists.",
                 "Prefer not to answer"
-            ]
+            ],
+            "category": "Training and policy",
+            "sourceCategory": "Security culture",
+            "group": "reporting-policy",
+            "indicator": null
         },
         {
             "type": "radio",
@@ -360,7 +472,11 @@
                 "Only by chance.",
                 "No.",
                 "Prefer not to answer"
-            ]
+            ],
+            "category": "Security culture",
+            "sourceCategory": "Security culture",
+            "group": "organization",
+            "indicator": "monitoring"
         },
         {
             "type": "radio",
@@ -372,7 +488,11 @@
                 "Send it out now and ask for the check afterwards.",
                 "Send it out without the check, since it is a small matter.",
                 "Prefer not to answer"
-            ]
+            ],
+            "category": "Training and policy",
+            "sourceCategory": "Security culture",
+            "group": "reporting-policy",
+            "indicator": null
         }
     ],
     "followUpQuestions": []

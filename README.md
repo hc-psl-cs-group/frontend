@@ -9,6 +9,38 @@
 Please note the starter code was "stolen" from https://github.com/janishutz/MusicPlayer (developed by one of the members of the group)
 
 ## Development
+
+### Synchronizing survey questions
+
+The source of truth for the three scenario sets is the docs repository's
+`question_sets/2_generic_situations.md`, `3_ml_engineer_situations.md`,
+`4_sales_situations.md` and `category_hierarchy.json`. Use the docs checkout containing
+the agreed hierarchy (`fix/dashboard-category-hierarchy` until merged):
+
+```sh
+npm run sync:surveys -- --docs /path/to/docs
+npm run check:surveys -- --docs /path/to/docs
+```
+
+These commands require Python 3 and generate the three `public/surveys/*_situations.json`
+files plus `public/surveys/category_hierarchy.json`. The check command makes no changes
+and fails if the assets differ from the docs. Validate with `npm run build` and
+`npm run lint` before committing.
+
+Each set contains 30 scenarios and the separate `HP1` quality check. The generator
+preserves the existing question order, set descriptions and follow-up questions.
+It copies the question wording and answer choices exactly, including the original
+wording of question 30; it does not publish answer scores or quality-check flags.
+The generated files use this checkout's relative JSON schema.
+
+The frontend loads these JSON files directly to display the questions. Classification
+metadata matches the `dashboard-fixes` dashboard: item 9 is in Information handling,
+and items 28 and 30 are in Training and policy. The nine existing category labels and
+four parent groups are retained, with separate leadership (26–27) and monitoring (29)
+indicators under Security culture. `sourceCategory` retains the historical grouping.
+This metadata is not rendered as a participant prompt; the survey still randomizes
+questions and answers and keeps “Prefer not to answer” last. HP1 has no category.
+
 ### Getting Started with WebDev
 Learning Vue:
 - [Official Docs](https://vuejs.org/guide/introduction.html)
