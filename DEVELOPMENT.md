@@ -85,6 +85,13 @@ The participant sees only set numbers, including in feedback, and uses `/questio
 without condition names in the URL. Source files and backend IDs retain the original
 condition mapping for analysis; the client assets are not a secrecy boundary.
 
+Participant instructions ask for experience or likely behaviour in the situation
+described, considering both protecting information and getting work done. All three
+scenario sets use the same introduction; neither secure nor less secure answers are
+encouraged. Keep this wording consistent across participants and sets, and record any
+revision if data collection has already started. Question wording and answer options
+are unchanged by this instruction update.
+
 The assigned order and completed steps last for the current browser tab in
 `sessionStorage`. Refreshing does not reassign the order. Unsubmitted answers are not
 persisted. For separate participants on a shared computer, log out and start a new tab.

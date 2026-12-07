@@ -114,12 +114,15 @@
                 Before you begin
             </h2>
             <p>
-                This part of the study examines how people experience and answer questions about cybersecurity at work.
+                This part of the study explores cybersecurity culture at work, including how everyday decisions
+                about protecting information relate to business needs and getting work done.
                 You'll complete two question sets and give feedback after each.
+                Please answer honestly, based on your experience and what you would realistically do.
             </p>
             <p>
-                Read each situation carefully and answer honestly, based on what you would most likely do
-                in the role you're using for this study. Use the same role for both sets.
+                Use the same work role for both sets. Read each situation carefully and consider any deadlines,
+                responsibilities or practical constraints described. Choose the answer closest to your experience
+                or likely actions, even if it differs from what you think is expected.
             </p>
             <p>
                 You can revisit earlier pages before submitting
@@ -150,7 +153,7 @@
                 Choose your role
             </h2>
             <p class="selection-help">
-                Select the role you'll use for both question sets. If a researcher has assigned you a role, select that one.
+                If you've been assigned a role, please select that one, else pick the one you feel more closely resembles your actual role
             </p>
             <div class="selection-grid">
                 <article v-for="(group, index) in manifest.groups" :key="index" class="selection-card">

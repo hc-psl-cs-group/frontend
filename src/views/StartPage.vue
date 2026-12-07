@@ -64,7 +64,8 @@
             <div class="welcome-instruction">
                 <p>
                     You'll complete two question sets and give feedback after each.
-                    Please answer honestly, based on what you would most likely do in each situation.
+                    We're interested in your experience and how you would realistically respond at work.
+                    Please answer honestly, taking account of the situation described.
                 </p>
                 <p>
                     The wider project explores how employees and managers can work together to improve cybersecurity culture.

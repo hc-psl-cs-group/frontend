@@ -296,8 +296,10 @@
             </header>
 
             <aside v-if="questionIdxLow === 0" class="survey-reminder">
-                <strong>Please answer honestly.</strong>
-                Choose what you would most likely do in each situation, using the same work role throughout both sets.
+                <strong>Think about everyday work.</strong>
+                Answer as you would in your selected role, taking business requirements into account.
+                Use the same role for both sets. Please answer honestly, even if your response differs
+                from what you think is expected.
             </aside>
             <div class="progress panel">
                 <div class="progress-heading">
@@ -409,7 +411,6 @@
         <section v-else-if="session?.phase === 'complete'" class="page-heading">
             <h1>Both question sets completed</h1>
             <p>Thank you for taking part in the SPARQ study.</p>
-            <p>Please let the researcher know that you've finished this part of the study.</p>
         </section>
     </div>
 </template>
