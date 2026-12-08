@@ -7,6 +7,7 @@
     import type {
         Manifest
     } from '@/ts/form';
+    import SwitchOption from '@/components/elements/SwitchOption.vue';
     import {
         prepareStudySession
     } from '@/ts/studySession';
@@ -20,6 +21,7 @@
         'questionSets': [],
         'groups': []
     } );
+    const agreeToEthics = ref( false );
     const selectedGroupId = ref( '' );
     const pendingGroupId = ref( '' );
     const showInitialQuestionnaire = ref( false );
@@ -46,6 +48,8 @@
     };
 
     const selectGroup = ( id: string ) => {
+        if ( !agreeToEthics.value ) return alert( 'Please agree to the ethics agreement before continuing.' );
+
         if ( isLoading.value || !confirm( 'Use this role for both question sets? You cannot change it later.' ) ) return;
 
         pendingGroupId.value = id;
@@ -153,8 +157,12 @@
                 Choose your role
             </h2>
             <p class="selection-help">
-                If you've been assigned a role, please select that one, else pick the one you feel more closely resembles your actual role
+                If you've been assigned a role, please select that one, else pick the one you feel more closely resembles your actual role.
             </p>
+            <p>
+                By continuing you agree to the <a href="/ethics-agreement.pdf" target="_blank">Ethics Agreement</a>
+            </p>
+            <SwitchOption v-model="agreeToEthics" text="I agree to the ethics agreement" />
             <div class="selection-grid">
                 <article v-for="(group, index) in manifest.groups" :key="index" class="selection-card">
                     <div>
