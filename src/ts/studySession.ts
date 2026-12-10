@@ -1,6 +1,9 @@
 import type {
     Manifest
 } from '@/ts/form';
+import {
+    request
+} from '@janishutz/oidc-login-sdk-browser';
 
 export type StudyPhase = 'questions' | 'feedback' | 'between-sets' | 'complete';
 
@@ -15,34 +18,38 @@ export interface StudySession {
 const STORAGE_KEY = 'sparq-study-session-v1';
 
 // Only assignment and progress are stored here, never participant responses.
-export const readStudySession = (): StudySession | null => {
+export const readStudySession = async (): Promise<StudySession | null> => {
     const saved = sessionStorage.getItem( STORAGE_KEY );
 
-    if ( !saved ) return null;
+    if ( saved ) {
+        try {
+            const session = JSON.parse( saved ) as StudySession;
 
-    try {
-        const session = JSON.parse( saved ) as StudySession;
+            if ( session.version !== 1 || typeof session.groupId !== 'string'
+                || !Array.isArray( session.sets ) || session.sets.length !== 2
+                || !session.sets.every( set => typeof set.name === 'string'
+                    && typeof set.url === 'string' && set.url.startsWith( '/surveys/' ) )
+                || session.sets[0]?.url === session.sets[1]?.url
+                || ![
+                    0,
+                    1
+                ].includes( session.setIndex )
+                || ![
+                    'questions',
+                    'feedback',
+                    'between-sets',
+                    'complete'
+                ].includes( session.phase )
+                || ( session.phase === 'between-sets' && session.setIndex !== 0 )
+                || ( session.phase === 'complete' && session.setIndex !== 1 ) ) return null;
 
-        if ( session.version !== 1 || typeof session.groupId !== 'string'
-            || !Array.isArray( session.sets ) || session.sets.length !== 2
-            || !session.sets.every( set => typeof set.name === 'string'
-                && typeof set.url === 'string' && set.url.startsWith( '/surveys/' ) )
-            || session.sets[0]?.url === session.sets[1]?.url
-            || ![
-                0,
-                1
-            ].includes( session.setIndex )
-            || ![
-                'questions',
-                'feedback',
-                'between-sets',
-                'complete'
-            ].includes( session.phase )
-            || ( session.phase === 'between-sets' && session.setIndex !== 0 )
-            || ( session.phase === 'complete' && session.setIndex !== 1 ) ) return null;
+            return session;
+        } catch {
+            return null;
+        }
+    } else {
+        const res = await ( await request.get( '/responses/get' ) ).json();
 
-        return session;
-    } catch {
         return null;
     }
 };
@@ -51,14 +58,14 @@ export const saveStudySession = ( session: StudySession ) => {
     sessionStorage.setItem( STORAGE_KEY, JSON.stringify( session ) );
 };
 
-export const prepareStudySession = ( manifest: Manifest, groupId: string ): StudySession => {
+export const prepareStudySession = async ( manifest: Manifest, groupId: string ): Promise<StudySession> => {
     const sets = manifest.questionSets.filter( set => set.groups?.includes( groupId ) );
 
     if ( sets.length !== 2 || sets[0]?.url === sets[1]?.url ) {
         throw new Error( 'The study requires two question sets for this role.' );
     }
 
-    const existing = readStudySession();
+    const existing = await readStudySession();
 
     if ( existing?.groupId === groupId
         && existing.sets.every( assigned => sets.some( set => set.url === assigned.url && set.name === assigned.name ) ) ) {

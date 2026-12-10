@@ -38,7 +38,7 @@
         errorMessage.value = '';
 
         try {
-            prepareStudySession( manifest.value, selectedGroupId.value );
+            await prepareStudySession( manifest.value, selectedGroupId.value );
             await router.push( '/questions' );
         } catch {
             errorMessage.value = 'We could not start the study. Please try again, or ask the researcher for help.';
