@@ -68,7 +68,6 @@ export const readStudySession = async (): Promise<StudySession | null> => {
             // Map completed sessions
             const ids = res.map( v => v.questionSet );
             const isReversed = ids[ 1 ] !== sets[ 0 ]!.name;
-            // FIX: Reversed is not computed correclty
             const phase: StudyPhase = ids.length >= 5
                 ? 'complete'
                 : ids.length === 3
@@ -78,19 +77,13 @@ export const readStudySession = async (): Promise<StudySession | null> => {
                         : 'feedback';
             const setIndex = Math.floor( ids.length / 2 ) - 1;
 
-            console.log( 'isReversed', isReversed, 'phase', phase, 'setIndex', setIndex );
-
-            const conf: StudySession = {
+            return {
                 'version': 1,
                 'groupId': groupId,
                 'phase': phase,
                 'setIndex': setIndex,
                 'sets': isReversed ? [ ...sets ].reverse() : sets
             };
-
-            console.log( 'session', conf );
-
-            return conf;
         } catch {
             return null;
         }
@@ -110,19 +103,8 @@ export const prepareStudySession = async ( manifest: Manifest, groupId: string )
 
     const existing = await readStudySession();
 
-    console.log( 'existing', existing, 'groupId', groupId, 'sets', sets );
-
     if ( existing?.groupId === groupId
-        && existing.sets.every( assigned => {
-            return sets.some( set => {
-                console.log( set.url, assigned.url, set.url === assigned.url );
-                console.log( set.name, assigned.name, set.name === assigned.name );
-
-                return set.url === assigned.url && set.name === assigned.name;
-            } );
-        } ) ) {
-        console.log( 'Existing' );
-
+        && existing.sets.every( assigned => sets.some( set => set.url === assigned.url && set.name === assigned.name ) ) ) {
         return existing;
     }
 
