@@ -1,6 +1,9 @@
 import type {
     Manifest
 } from '@/ts/form';
+import {
+    request
+} from '@janishutz/oidc-login-sdk-browser';
 
 export type StudyPhase = 'questions' | 'feedback' | 'between-sets' | 'complete';
 
@@ -12,38 +15,78 @@ export interface StudySession {
     'phase': StudyPhase;
 }
 
+interface QuestionSetResponse {
+    'questionSet': string;
+}
+
 const STORAGE_KEY = 'sparq-study-session-v1';
 
 // Only assignment and progress are stored here, never participant responses.
-export const readStudySession = (): StudySession | null => {
+export const readStudySession = async (): Promise<StudySession | null> => {
     const saved = sessionStorage.getItem( STORAGE_KEY );
 
-    if ( !saved ) return null;
+    if ( saved ) {
+        try {
+            const session = JSON.parse( saved ) as StudySession;
 
-    try {
-        const session = JSON.parse( saved ) as StudySession;
+            if ( session.version !== 1 || typeof session.groupId !== 'string'
+                || !Array.isArray( session.sets ) || session.sets.length !== 2
+                || !session.sets.every( set => typeof set.name === 'string'
+                    && typeof set.url === 'string' && set.url.startsWith( '/surveys/' ) )
+                || session.sets[0]?.url === session.sets[1]?.url
+                || ![
+                    0,
+                    1
+                ].includes( session.setIndex )
+                || ![
+                    'questions',
+                    'feedback',
+                    'between-sets',
+                    'complete'
+                ].includes( session.phase )
+                || ( session.phase === 'between-sets' && session.setIndex !== 0 )
+                || ( session.phase === 'complete' && session.setIndex !== 1 ) ) return null;
 
-        if ( session.version !== 1 || typeof session.groupId !== 'string'
-            || !Array.isArray( session.sets ) || session.sets.length !== 2
-            || !session.sets.every( set => typeof set.name === 'string'
-                && typeof set.url === 'string' && set.url.startsWith( '/surveys/' ) )
-            || session.sets[0]?.url === session.sets[1]?.url
-            || ![
-                0,
-                1
-            ].includes( session.setIndex )
-            || ![
-                'questions',
-                'feedback',
-                'between-sets',
-                'complete'
-            ].includes( session.phase )
-            || ( session.phase === 'between-sets' && session.setIndex !== 0 )
-            || ( session.phase === 'complete' && session.setIndex !== 1 ) ) return null;
+            return session;
+        } catch {
+            return null;
+        }
+    } else {
+        try {
+            // Check that user has group
+            const groupId: string = ( await ( await request.get( '/user/group' ) ).json() ).groupId;
 
-        return session;
-    } catch {
-        return null;
+            if ( groupId === '' ) return null;
+
+            // Responses + manifest
+            const res = await ( await request.get( '/responses/get' ) ).json() as QuestionSetResponse[];
+            const manifest = await ( await fetch( '/manifest.json' ) ).json() as Manifest;
+            const sets = manifest.questionSets.filter( set => set.groups?.includes( groupId ) );
+
+            if ( res.length <= 1 ) return null;
+
+            // Map completed sessions
+            const ids = res.map( v => v.questionSet );
+            const isReversed = ids[ 1 ] !== sets[ 0 ]!.name;
+            const phase: StudyPhase = ids.length >= 5
+                ? 'complete'
+                : ids.length === 3
+                    ? 'between-sets'
+                    : ( ids.length - 1 ) % 2 === 0
+                        ? 'questions'
+                        : 'feedback';
+            const setIndex = Math.floor( ids.length / 2 ) - 1;
+
+            return {
+                'version': 1,
+                'groupId': groupId,
+                'phase': phase,
+                'setIndex': setIndex,
+                'sets': isReversed ? [ ...sets ].reverse() : sets
+            };
+        } catch {
+            return null;
+        }
     }
 };
 
@@ -51,14 +94,14 @@ export const saveStudySession = ( session: StudySession ) => {
     sessionStorage.setItem( STORAGE_KEY, JSON.stringify( session ) );
 };
 
-export const prepareStudySession = ( manifest: Manifest, groupId: string ): StudySession => {
+export const prepareStudySession = async ( manifest: Manifest, groupId: string ): Promise<StudySession> => {
     const sets = manifest.questionSets.filter( set => set.groups?.includes( groupId ) );
 
     if ( sets.length !== 2 || sets[0]?.url === sets[1]?.url ) {
         throw new Error( 'The study requires two question sets for this role.' );
     }
 
-    const existing = readStudySession();
+    const existing = await readStudySession();
 
     if ( existing?.groupId === groupId
         && existing.sets.every( assigned => sets.some( set => set.url === assigned.url && set.name === assigned.name ) ) ) {

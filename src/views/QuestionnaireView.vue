@@ -115,7 +115,7 @@
         errorMessage.value = '';
 
         try {
-            session.value = readStudySession();
+            session.value = await readStudySession();
 
             if ( !session.value ) {
                 await router.replace( '/app' );
